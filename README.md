@@ -19,6 +19,20 @@ den booker ingenting selv, du booker som vanlig i TP
 
 hvis skriptnavnet er grått i tampermonkey menyen har det ikke kjørt, sjekk steg 4 og trykk F5 igjen
 
+## på mobil
+
+chrome på mobil har ikke tampermonkey, så bruk bokmerke-trikset:
+
+1. kopier hele innholdet i bookmarklet.txt (starter med javascript:)
+2. lag et bokmerke av hvilken som helst side, rediger det:
+   - navn: romskanner
+   - url: lim inn det du kopierte
+3. gå til tp rombestilling og logg inn
+4. android chrome: trykk på adressefeltet, skriv "romskanner" og trykk på bokmerket i lista
+   iphone safari: åpne bokmerker og trykk på romskanner
+
+på mobil vises det som en liste med ledige tidsrom i stedet for tabell
+
 ## bruk
 
 velg dato, klokkeslett, campus, romtype osv og trykk Skann. tar noen sekunder
