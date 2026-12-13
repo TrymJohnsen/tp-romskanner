@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TP Romskanner (NTNU)
 // @namespace    https://github.com/
-// @version      1.0
+// @version      1.1
 // @description  Skanner alle rom i TP Rombestilling og viser ledige luker for en hel dag i ett rutenett.
 // @match        https://tp.educloud.no/ntnu/app/rombestilling/*
 // @grant        none
@@ -50,6 +50,19 @@
   #trs td.free:hover{outline:2px solid #1d6b36}
   #trs a{color:#00509e;text-decoration:none}
   #trs .meta{color:#777;font-size:11px}
+  #trs .card{border-bottom:1px solid #eee;padding:10px 2px}
+  #trs .card b{font-size:15px}
+  #trs .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  #trs .chip{background:#3ba55d;color:#fff;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:600}
+  @media (max-width:700px){
+    #trs{inset:0;border-radius:0}
+    #trs header{gap:8px;padding:10px}
+    #trs header label{flex:1 1 40%}
+    #trs input,#trs select{font-size:16px;width:100%!important;box-sizing:border-box}
+    #trs button{flex:1 1 40%;padding:10px;font-size:15px}
+    #trs .x{margin-left:0}
+    #trs-btn{right:12px;bottom:12px}
+  }
   `;
 
   async function open() {
@@ -149,6 +162,25 @@
         .sort((a, b) => b.run.best - a.run.best || b.r.free.size - a.r.free.size || a.r.name.localeCompare(b.r.name, 'no'));
 
       status.textContent = `${rows.length} rom med ledige luker ${date.value} (${pad(hours[0])}–${pad(hours.at(-1) + 1)}). Grønn = ledig og bookbar. Book i TP som vanlig.`;
+
+      // Mobil: kort med ledige tidsrom i stedet for bredt rutenett
+      if (window.innerWidth < 700) {
+        const spans = (free) => {
+          const out = []; let s = null;
+          for (const h of [...hours, null]) {
+            if (h !== null && free.has(h)) { if (s === null) s = h; }
+            else if (s !== null) { out.push(`${pad(s)}–${pad((h ?? hours.at(-1) + 1))}`); s = null; }
+          }
+          return out;
+        };
+        wrap.replaceChildren(rows.length ? el('div', {}, rows.map(({ r }) => el('div', { class: 'card' },
+          r.coordinates ? el('a', { href: r.coordinates.replace('http:', 'https:'), target: '_blank' }, el('b', {}, r.name)) : el('b', {}, r.name),
+          el('div', { class: 'meta' }, `${r.building_name} · ${r.size ?? '?'} plasser · ${r.roomtype?.name_no || r.typeid}`),
+          el('div', { class: 'chips' }, spans(r.free).map((t) => el('span', { class: 'chip' }, t))),
+        ))) : el('p', {}, 'Ingen ledige rom med disse filtrene.'));
+        return;
+      }
+
       const table = el('table', {},
         el('thead', {}, el('tr', {},
           el('th', {}, 'Rom'), el('th', {}, 'Bygg'), el('th', {}, 'Plasser'), el('th', {}, 'Lengste'),
